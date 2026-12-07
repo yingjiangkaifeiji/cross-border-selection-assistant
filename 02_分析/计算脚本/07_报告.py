@@ -74,7 +74,7 @@ def h2(doc, text):
     return p
 
 
-def figure(doc, path, caption, width=13.4):
+def figure(doc, path, caption, width=12.8):
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(6); p.paragraph_format.space_after = Pt(2)
     p.paragraph_format.keep_with_next = True
@@ -142,33 +142,71 @@ def add_page_number_footer(section):
 doc = Document()
 sec = doc.sections[0]
 sec.page_height, sec.page_width = Cm(29.7), Cm(21.0)
-sec.top_margin = Cm(2.54); sec.bottom_margin = Cm(2.54)
+sec.top_margin = Cm(2.3); sec.bottom_margin = Cm(2.3)
 sec.left_margin = Cm(3.0); sec.right_margin = Cm(3.0)
 style = doc.styles["Normal"]
 style.font.name = SONG; style.font.size = Pt(12)
 style.element.rPr.rFonts.set(qn("w:eastAsia"), SONG)
 add_page_number_footer(sec)
 
-# ================= 封面 =================
-for _ in range(3):
-    doc.add_paragraph()
-para(doc, "《人工智能工具应用实践》期末大作业", 16, HEI, True, indent=False,
-     align=WD_ALIGN_PARAGRAPH.CENTER, spacing=1.5, after=18)
-para(doc, "跨境电商选品与商品生命周期分析助手", 22, HEI, True, indent=False,
-     align=WD_ALIGN_PARAGRAPH.CENTER, spacing=1.5, after=6)
-para(doc, "——基于三平台 18 个月订单数据的口径设计、选品评分与决策落地", 14, SONG, False,
-     indent=False, align=WD_ALIGN_PARAGRAPH.CENTER, spacing=1.5, after=30)
-for _ in range(3):
-    doc.add_paragraph()
-info = [("题　　目", "题目 G：跨境电商选品与商品生命周期分析助手"),
-        ("学　　号", "202471029"),
-        ("姓　　名", "张明扬"),
-        ("班　　级", "24 级电子商务（商务智能方向）班"),
-        ("完成日期", "2026 年 12 月 7 日")]
+# ================= 封面（大连财经学院标准封面） =================
+LOGO = os.path.join(OUT, "assets", "校名.jpeg")
+p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+p.paragraph_format.space_before = Pt(0); p.paragraph_format.space_after = Pt(16)
+p.add_run().add_picture(LOGO, width=Cm(10.16))
+
+para(doc, "2026— 2027学年（1）学期", 14, HEI, False, indent=False,
+     align=WD_ALIGN_PARAGRAPH.CENTER, spacing=1.3, after=10)
+
+para(doc, "大作业名称：题目G　跨境电商选品与商品生命周期分析助手", 14, HEI, True, indent=False,
+     align=WD_ALIGN_PARAGRAPH.CENTER, spacing=1.3, after=16)
+
+# 信息栏：下划线对齐（制表位 + 下划线空格）
+info = [("姓　　名", "张明扬"), ("年　　级", "24级"), ("专业班级", "24级电商（商务智能方向）班"),
+        ("学　　号", "202471029"), ("指导教师", "")]
 for k, v in info:
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.line_spacing = 1.8
-    r = p.add_run(f"{k}：{v}"); set_font(r, SONG, 14)
+    p.paragraph_format.line_spacing = 1.6
+    r = p.add_run(f"{k}："); set_font(r, HEI, 14)
+    r2 = p.add_run(v if v else "　　　　　　　　　")
+    set_font(r2, HEI, 14)
+    r2.underline = True
+
+# 评分表（封面）
+p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+p.paragraph_format.space_after = Pt(2)
+r = p.add_run("评分标准（教师填写）"); set_font(r, HEI, 12, True)
+
+tbl = doc.add_table(rows=1, cols=4)
+tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+hdr = ["评分标准", "各项标准满分", "学生得分", "总分"]
+for i, h in enumerate(hdr):
+    c = tbl.rows[0].cells[i]; c.text = ""
+    pp = c.paragraphs[0]; pp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    pp.paragraph_format.line_spacing = 1.0
+    rr = pp.add_run(h); set_font(rr, HEI, 10, True)
+    _border(c, "top", 12); _border(c, "bottom", 8)
+rows = [("数据/文档预处理", "15"), ("规则/口径设计", "15"), ("应用实现与调优", "25"),
+        ("评测与分析", "20"), ("报告结构与表达", "15"), ("创新性与业务价值", "10")]
+for name, full in rows:
+    cells = tbl.add_row().cells
+    for i, v in enumerate([name, full, "", ""]):
+        cells[i].text = ""
+        pp = cells[i].paragraphs[0]
+        pp.alignment = WD_ALIGN_PARAGRAPH.CENTER if i else WD_ALIGN_PARAGRAPH.LEFT
+        pp.paragraph_format.line_spacing = 1.0
+        rr = pp.add_run(v); set_font(rr, SONG, 10)
+# 备注行
+cells = tbl.add_row().cells
+cells[0].merge(cells[1]).merge(cells[2]).merge(cells[3])
+cells[0].text = ""
+pp = cells[0].paragraphs[0]; pp.paragraph_format.line_spacing = 1.0
+rr = pp.add_run("备注：如有大段抄袭或雷同文章均为不合格"); set_font(rr, SONG, 10)
+for c in tbl.rows[-1].cells:
+    _border(c, "bottom", 12)
+
+p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(8)
+r = p.add_run("注：评分标准和各项标准满分仅供教师参考"); set_font(r, SONG, 9)
 
 doc.add_page_break()
 
@@ -220,6 +258,14 @@ for title, lvl in TOC:
 doc.add_page_break()
 
 # 正文起始页（用于页码校正：正文不重新编号，封面=1）
+# ================= 正文标题 =================
+p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+p.paragraph_format.space_after = Pt(14)
+r = p.add_run("跨境电商选品与商品生命周期分析助手"); set_font(r, HEI, 16, True)
+p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+p.paragraph_format.space_after = Pt(10)
+r = p.add_run("——基于三平台 18 个月订单数据的口径设计、选品评分与决策落地"); set_font(r, SONG, 12)
+
 # ================= 一、背景与目标 =================
 h1(doc, "背景与目标", "一")
 
@@ -235,9 +281,8 @@ para(doc, "作业按三步推进。S1 建人工基准：取 Amazon-US、2025 年
           "广告占比四个数字，同时交付 8 张口径卡 v1、平台同类商品价格与评分采集记录、3 条待检验假设。S2 做清洗、看板与对账："
           "清洗全量数据，建支持平台、品类、时间、生命周期四类筛选联动的看板，给出 5 条带证伪条件的洞察并逐一检验假设。"
           "S3 响应变更单：在新数据、汇率波动、口径调整三种冲击下判断结论稳定性，完成 8—12 页报告与一页纸摘要。")
-para(doc, "题目划了五条红线：不得用最新汇率换算全期；不得把退款计入退款月销售额；同款异码必须先做同一性判定；"
-          "不得用行业经验替代数据证据；不得只交最终报告。这五条不是格式要求，而是考点——分别对应汇率时点、退款归属、"
-          "主数据治理、证据链、过程留痕五个真实陷阱。")
+para(doc, "题目划了五条红线：不得用最新汇率换算全期、不得把退款计入退款月销售额、同款异码须先做同一性判定、"
+          "不得用行业经验替代证据、不得只交最终报告——分别对应汇率时点、退款归属、主数据治理、证据链与过程留痕五个陷阱。")
 
 h2(doc, "1.3　本报告的判断标准")
 para(doc, "我把“做完”定义为三条可检验标准：可复算——任何人按 README 六步命令重跑，能得到同样的 1,338.63 万元 GMV 与 3.67% 退款率；"
@@ -373,8 +418,8 @@ figure(doc, os.path.join(FIG, "月度GMV与退款率走势.png"),
 h2(doc, "5.4　广告不是杠杆：一条被数据推翻的假设")
 para(doc, "最初假设很朴素：加大广告，下月 GMV 应上升。用 240 个面板点检验，corr(广告额环比_t, GMV 环比_t+1)=−0.179，假设被推翻；"
           "同期相关为 +0.593。两个数放在一起含义清楚：广告是跟随销量的固定比例投放（占比长期稳定在 6.5%±2.2%），不是增长杠杆。")
-para(doc, "这里踩过一个统计坑：最初用“广告占比”与“GMV 环比”求相关得 −0.31，像“广告越多销量越差”，但广告占比的分母就是 GMV，"
-          "属恒等式造成的伪相关。改为广告额对下月 GMV 后结论才站得住（见纠错记录 C05）。推翻之后，建议从“加预算”改为“调结构”："
+para(doc, "这里踩过一个坑：用“广告占比”与“GMV 环比”求相关得 −0.31，像是“广告越多销量越差”，但广告占比的分母就是 GMV，属恒等式伪相关；"
+          "改为广告额对下月 GMV 后结论才站得住（见纠错记录 C05）。推翻之后建议从“加预算”改为“调结构”："
           "宠物用品广告占比 7.31%、净利率 52.05%、ROI 13.25；户外露营 5.51%、53.99%、17.57。把宠物用品 30% 预算（约 4.91 万元）迁到户外露营，"
           "按当前 ROI 线性估算净 GMV 增量上限约 21.2 万元，实际会更低（边际递减）。证伪条件：加投后 ROI 下降超 20% 则迁移无效——需“加投后”数据，本数据无法提供。")
 
@@ -427,9 +472,8 @@ para(doc, "六条并看，最稳的是 I2、I3——不依赖汇率与平台结�
 # ================= 七、局限与后续 =================
 h1(doc, "局限与后续", "七")
 para(doc, "数据上有四点局限：模拟数据只覆盖 2025 年 5 月之后，“无导入期”只能解释为窗口内无新品；成本仅 CIF，缺物流、仓储、佣金与退货处理费，"
-          "故毛利率偏高（59.6%）、净利率仅扣广告；20 个 SKU 无库存快照，周转与清仓判断无法覆盖；平台采集受 robots.txt 限制改用欧洲站样本，价格不直接可比。"
-          "方法上有两点：生命周期阈值（10%/30%/40%）为经验值，边缘 SKU 会随阈值移动，尚未做全网格敏感性；“广告迁移”按当前 ROI 线性外推，"
-          "未建模块替代效应，只能作方向性上限。")
+          "毛利率偏高（59.6%）、净利率仅扣广告；20 个 SKU 无库存快照；平台采集受 robots.txt 限制改用欧洲站样本，价格不直接可比。"
+          "方法上有两点：生命周期阈值为经验值，边缘 SKU 会随阈值移动，未做全网格敏感性；“广告迁移”按当前 ROI 线性外推，未建模块替代效应，只能作方向性上限。")
 para(doc, "后续可做三件事：把退款滞后分布做成月度滚动估计，解决最后 45 天右截断；用价格弹性与库存成本建简化报童模型，把清仓折扣从经验值变成可算量；"
           "把看板从静态单文件升级为接库版本，让运营每天看而不是每月看。")
 
