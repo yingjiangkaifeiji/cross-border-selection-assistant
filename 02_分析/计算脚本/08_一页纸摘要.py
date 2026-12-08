@@ -79,7 +79,7 @@ P(doc, "清仓 9 个高周转 SKU（释放约 15 万元）→ 广告迁移 30% �
 
 P(doc, "六、限制", 9.8, HEI, True, None, 2)
 P(doc, "成本仅含 CIF，毛利率偏高；20 个 SKU 无库存快照；平台采集受 robots.txt 限制改用欧洲站样本；生命周期阈值为经验值。", 9.4)
-P(doc, "交付：01_数据 / 02_分析 / 03_应用（看板）/ 04_报告 / 05_过程，根目录 README 与 AI使用记录；六步命令可一键复现。", 9, SONG, False, None, 6)
+P(doc, "交付：01_数据 / 02_分析 / 03_应用（看板）/ 04_报告 / 05_演示 / 06_过程，根目录 README 与 AI使用记录；六步命令可一键复现。", 9, SONG, False, None, 6)
 
 doc.save(os.path.join(OUT, "一页纸摘要.docx"))
 print("saved")

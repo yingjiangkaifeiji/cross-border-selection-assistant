@@ -4,7 +4,7 @@
 样本：Amazon-US 平台 / 2025 年 9 月 / 商品 P003
 作者：202471029 张明扬
 运行：python 03_手算稿.py
-输出：05_过程/手算稿/手算稿_P003_AmazonUS_202509.xlsx
+输出：06_过程/手算稿/手算稿_P003_AmazonUS_202509.xlsx
 """
 from pathlib import Path
 
@@ -16,7 +16,7 @@ from openpyxl.utils import get_column_letter
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 CLEAN = ROOT / "01_数据" / "清洗后数据"
-OUT = ROOT / "05_过程" / "手算稿"
+OUT = ROOT / "06_过程" / "手算稿"
 OUT.mkdir(parents=True, exist_ok=True)
 
 s = pd.read_csv(CLEAN / "sales_clean.csv", encoding="utf-8-sig", parse_dates=["date"])
