@@ -172,47 +172,57 @@ para(doc, "大作业名称：题目G　跨境电商选品与商品生命周期�
 
 # 信息栏：下划线对齐（制表位 + 下划线空格）
 info = [("姓　　名", "张明扬"), ("年　　级", "24级"), ("专业班级", "24级电商（商务智能方向）班"),
-        ("学　　号", "202471029"), ("指导教师", "")]
+        ("学　　号", "202471029"), ("指导教师", "孙智广")]
 for k, v in info:
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.line_spacing = 1.6
+    p.paragraph_format.line_spacing = 1.8
     r = p.add_run(f"{k}："); set_font(r, HEI, 14)
     r2 = p.add_run(v if v else "　　　　　　　　　")
     set_font(r2, HEI, 14)
     r2.underline = True
 
-# 评分表（封面）
-p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-p.paragraph_format.space_after = Pt(2)
-r = p.add_run("评分标准（教师填写）"); set_font(r, HEI, 12, True)
-
+# 评分表（封面，按老师模板：评分标准/各项标准满分/学生得分/总分）
 tbl = doc.add_table(rows=1, cols=4)
 tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+tbl.autofit = False
+for i, w in enumerate([7.6, 2.8, 2.7, 1.9]):
+    tbl.columns[i].width = Cm(w)
+
 hdr = ["评分标准", "各项标准满分", "学生得分", "总分"]
 for i, h in enumerate(hdr):
-    c = tbl.rows[0].cells[i]; c.text = ""
+    c = tbl.rows[0].cells[i]; c.text = ""; c.width = Cm([7.6, 2.8, 2.7, 1.9][i])
     pp = c.paragraphs[0]; pp.alignment = WD_ALIGN_PARAGRAPH.CENTER
     pp.paragraph_format.line_spacing = 1.0
-    rr = pp.add_run(h); set_font(rr, HEI, 10, True)
-    _border(c, "top", 12); _border(c, "bottom", 8)
+    pp.paragraph_format.space_before = Pt(3); pp.paragraph_format.space_after = Pt(3)
+    rr = pp.add_run(h[:5] if h == "各项标准满分" else h); set_font(rr, HEI, 10.5, True)
+    if h == "各项标准满分":
+        rr.add_break(); r2 = pp.add_run("分"); set_font(r2, HEI, 10.5, True)
+    _border(c, "top", 12); _border(c, "bottom", 8); _border(c, "left", 8); _border(c, "right", 8)
+
 rows = [("数据/文档预处理", "15"), ("规则/口径设计", "15"), ("应用实现与调优", "25"),
         ("评测与分析", "20"), ("报告结构与表达", "15"), ("创新性与业务价值", "10")]
 for name, full in rows:
     cells = tbl.add_row().cells
     for i, v in enumerate([name, full, "", ""]):
-        cells[i].text = ""
-        pp = cells[i].paragraphs[0]
-        pp.alignment = WD_ALIGN_PARAGRAPH.CENTER if i else WD_ALIGN_PARAGRAPH.LEFT
+        cells[i].text = ""; cells[i].width = Cm([7.6, 2.8, 2.7, 1.9][i])
+        pp = cells[i].paragraphs[0]; pp.alignment = WD_ALIGN_PARAGRAPH.CENTER
         pp.paragraph_format.line_spacing = 1.0
-        rr = pp.add_run(v); set_font(rr, SONG, 10)
-# 备注行
+        pp.paragraph_format.space_before = Pt(3); pp.paragraph_format.space_after = Pt(3)
+        rr = pp.add_run(v); set_font(rr, SONG, 10.5)
+        _border(cells[i], "bottom", 8); _border(cells[i], "left", 8); _border(cells[i], "right", 8)
+
+# 备注行：备注 | 同一说明（占两列）| 总分列
 cells = tbl.add_row().cells
-cells[0].merge(cells[1]).merge(cells[2]).merge(cells[3])
-cells[0].text = ""
-pp = cells[0].paragraphs[0]; pp.paragraph_format.line_spacing = 1.0
-rr = pp.add_run("备注：如有大段抄袭或雷同文章均为不合格"); set_font(rr, SONG, 10)
+for i, v in enumerate(["备注", "如有大段抄袭或雷同文章均为不合格", "如有大段抄袭或雷同文章均为不合格", ""]):
+    cells[i].text = ""; cells[i].width = Cm([6.4, 3.1, 3.1, 2.4][i])
+    pp = cells[i].paragraphs[0]; pp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    pp.paragraph_format.line_spacing = 1.0
+    rr = pp.add_run(v); set_font(rr, SONG, 8)
+    _border(cells[i], "left", 8); _border(cells[i], "right", 8)
+cells[0].paragraphs[0].runs[0].font.size = Pt(10.5)
+tbl.rows[-1].height = Cm(2.6)
 for c in tbl.rows[-1].cells:
-    _border(c, "bottom", 12)
+    _border(c, "bottom", 12); _border(c, "left", 8); _border(c, "right", 8)
 
 p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(8)
 r = p.add_run("注：评分标准和各项标准满分仅供教师参考"); set_font(r, SONG, 9)
@@ -532,7 +542,7 @@ para(doc, "第三个体会关于“证伪”。我最初“加广告能带来增
 
 # ================= 附录 =================
 h1(doc, "交付清单与复现方式", "附录")
-para(doc, "交付包按 01_数据/02_分析/03_应用/04_报告/05_演示/06_过程 六层组织，根目录含 README.md 与 AI使用记录.md。"
+para(doc, "交付包按 01_数据/02_分析/03_应用/04_报告/06_过程 五层组织，根目录含 README.md 与 AI使用记录.md。"
           "复现六步：①01_清洗.py ②02_指标计算.py ③03_手算稿.py ④04_图表.py ⑤05_看板.py ⑥06_附表生成.py"
           "（均在对应目录下用 python3 运行）。代码文件头部均含“作者：202471029 张明扬”注释作为个性化标识；"
           "程序源码已发布在 GitHub 公开仓库：https://github.com/yingjiangkaifeiji/cross-border-selection-assistant ，"
