@@ -553,7 +553,7 @@ para(doc, "数据：课程材料包 01_题目素材包/题目G_.../90_原始数�
 para(doc, "平台页面：2026-12-07 采集同类商品 6 条的价格与评分，未登录、不含个人信息，"
           "记录见 06_过程/平台采集记录.csv。amazon.com 的 robots.txt 拒绝自动访问，未绕过，改用可公开访问页面并逐条标注可比性；"
           "仅作外部对标，不入计算口径。")
-para(doc, "工具 Python 3.12/pandas 2.2.3/matplotlib 3.11/LibreOffice/Chromium；未引外部文献，结论均由材料包复算。演示视频按 05_演示 台本录制（4 分 10 秒），本人出镜或配音。")
+para(doc, "工具 Python 3.12/pandas 2.2.3/matplotlib 3.11/LibreOffice/Chromium；未引外部文献，结论均由材料包复算。演示视频稿见 05_演示/演示脚本与录制说明.md（4 分 10 秒台本、六镜）。")
 
 doc.save(os.path.join(OUT, "202471029-张明扬-跨境电商选品与商品生命周期分析助手.docx"))
 print("saved docx")
