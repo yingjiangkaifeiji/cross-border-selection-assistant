@@ -38,5 +38,5 @@ for name in SCHEMES:
                 "加码名单重合": f"{len(add_b & add_n)}/{len(add_b)}",
                 "清仓名单重合": f"{len(clear_b & clear_n)}/{len(clear_b)}"})
 pd.DataFrame(out).to_csv(ROOT / "02_分析/中间结果/权重敏感性.csv", index=False, encoding="utf-8-sig")
-pd.DataFrame(res).to_csv(ROOT / "06_过程/权重敏感性_方案清单.csv", index=False, encoding="utf-8-sig")
+pd.DataFrame(res).to_csv(ROOT / "05_过程/权重敏感性_方案清单.csv", index=False, encoding="utf-8-sig")
 print(pd.DataFrame(out).to_string(index=False)); print(pd.DataFrame(res)[["方案", "加码+重点加码(≥75)", "清仓(<40)"]].to_string(index=False))
